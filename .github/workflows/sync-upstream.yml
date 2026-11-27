@@ -1,0 +1,20 @@
+name: Sync Upstream Tags
+
+on:
+  schedule:
+    - cron: '0 * */5 * *'  # 每6小时检查一次
+  workflow_dispatch:        # 支持手动触发
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # 推送标签和提交代码
+    steps:
+      - name: Update crate-dist mirror
+        uses: projg2/crate-dist-mirror-action@master # 替换为实际发布的版本/tag
+        with:
+          ssh-private-key: ${{ secrets.WORKFLOW_TOKEN }}
+          tag-filter: 'v*'                   # 只处理以 v 开头的标签
+          run-cargo-update: true
+          # upstream-repo: https://github.com/original/project  # 若非 fork 则需显式指定
